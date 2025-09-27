@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Homeoplan Pro - Generador de Protocolos Homeopáticos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <style>
+        /* Estilos Base y Tipografía */
+        body {
+            font-family: 'Lora', serif; /* Fuente más clásica y sobria */
+            background-color: #fcfcfc; /* Gris muy claro, casi blanco */
+            color: #262626; /* Gris muy oscuro, casi negro */
+        }
+
+        /* Encabezado - Branding (Color Vino/Tinto) */
+        .header-bg {
+            background: linear-gradient(to right, #5C0020, #9E2A2B, #C40233); /* Tonos de vino/tinto */
+        }
+        .header-svg {
+            width: 4rem;
+            height: 4rem;
+            margin-bottom: 0.75rem;
+            fill: white;
+        }
+
+        /* Estilos de Checkbox base - MUY DISTINTOS */
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            background-color: #ffffff;
+            padding: 0.85rem; /* Más padding */
+            border-radius: 0.375rem; /* rounded-md */
+            border: 1px solid #d4c0b4; /* Un gris-marrón claro */
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            font-size: 0.9em;
+            height: 100%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); /* Sombra sutil */
+            position: relative; /* Para el pseudo-elemento de la palomita */
+        }
+        .checkbox-label:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15); /* Sombra más pronunciada */
+        }
+        input[type="checkbox"] {
+            display: none; /* Oculta el input real */
+        }
+        
+        /* Pseudo-elemento para la palomita */
+        input[type="checkbox"] + .checkbox-label::before {
+            content: '';
+            display: inline-block;
+            width: 1.2em;
+            height: 1.2em;
+            margin-right: 0.75rem;
+            border: 1px solid #a0a0a0; /* Borde gris por defecto */
+            border-radius: 0.25rem;
+            background-color: #f0f0f0; /* Fondo claro por defecto */
+            transition: all 0.2s ease-in-out;
+            flex-shrink: 0; /* Evita que el checkbox se encoja */
+        }
+
+        /* Estilos cuando el checkbox está checked */
+        input[type="checkbox"]:checked + .checkbox-label::before {
+            content: '✔'; /* Símbolo de palomita */
+            color: white; /* Color de la palomita */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            border-color: transparent; /* Oculta el borde original cuando checked */
+        }
+
+        /* --- ESTILOS ESPECÍFICOS POR SECCIÓN --- */
+
+        /* Síntomas Mentales y Emocionales (Azul-Verdoso/Turquesa) */
+        #mental-symptoms-container .checkbox-label:hover {
+            border-color: #2b7a7a; /* Turquesa oscuro */
+            background-color: #e0f2f2; /* Turquesa muy claro */
+        }
+        #mental-symptoms-container input[type="checkbox"]:checked + .checkbox-label {
+            border-color: #2b7a7a;
+            background-color: #3b9b9b; /* Turquesa */
+            color: white;
+            font-weight: 600;
+        }
+        #mental-symptoms-container input[type="checkbox"]:checked + .checkbox-label::before {
+            background-color: #1a5353; /* Turquesa más oscuro para la palomita */
+        }
+
+        /* Síntomas Físicos Generales (Verde-Oliva/Terrosos) */
+        #general-physical-symptoms-container .checkbox-label:hover {
+            border-color: #6b8e23; /* Verde oliva oscuro */
+            background-color: #f0f4e6; /* Verde claro terroso */
+        }
+        #general-physical-symptoms-container input[type="checkbox"]:checked + .checkbox-label {
+            border-color: #6b8e23;
+            background-color: #8b9d5c; /* Verde oliva */
+            color: white;
+            font-weight: 600;
+        }
+        #general-symptoms-container input[type="checkbox"]:checked + .checkbox-label::before {
+            background-color: #4a5c2b; /* Verde oliva más oscuro para la palomita */
+        }
+
+        /* Síntomas Físicos Particulares (Naranja-Rojizo/Coral) */
+        #particular-physical-symptoms-container .checkbox-label:hover {
+            border-color: #e65c5c; /* Coral oscuro */
+            background-color: #ffebeb; /* Rosa anaranjado muy claro */
+        }
+        #particular-physical-symptoms-container input[type="checkbox"]:checked + .checkbox-label {
+            border-color: #e65c5c;
+            background-color: #f28b7e; /* Coral */
+            color: white;
+            font-weight: 600;
+        }
+        #particular-physical-symptoms-container input[type="checkbox"]:checked + .checkbox-label::before {
+            background-color: #cc453d; /* Rojo anaranjado más oscuro para la palomita */
+        }
+
+        /* Modalidades y Etiología (Gris-Azulados/Pizarra) */
+        #modalities-etiology-container .checkbox-label:hover {
+            border-color: #5d6d7e; /* Gris pizarra oscuro */
+            background-color: #eaf1f7; /* Gris azulado muy claro */
+        }
+        #modalities-etiology-container input[type="checkbox"]:checked + .checkbox-label {
+            border-color: #5d6d7e;
+            background-color: #7b8d9f; /* Gris pizarra */
+            color: white;
+            font-weight: 600;
+        }
+        #modalities-etiology-container input[type="checkbox"]:checked + .checkbox-label::before {
+            background-color: #4a5a6a; /* Gris pizarra más oscuro para la palomita */
+        }
+
+        /* Estilo para los campos de texto, número, selección y textarea al enfocarse (con sombra) */
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #7d4021; /* Marrón-naranja para el foco */
+            box-shadow: 0 0 0 3px rgba(125, 64, 33, 0.3); /* Custom focus ring */
+            border-radius: 0.375rem;
+        }
+
+        /* Estilos de Select/Dropdown - MUY DISTINTOS */
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234A4A4A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M7 8l3 3 3-3'/%3e%3c/svg%3e"); /* Flecha gris oscuro */
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            border: 1px solid #d4c0b4; /* Mismo borde que checkboxes */
+            border-radius: 0.375rem;
+            background-color: white;
+            transition: border-color 0.3s;
+        }
+        select:hover {
+             border-color: #7d4021; /* Marrón-naranja */
+        }
+
+
+        /* Estilos de Títulos de Sección */
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 2px solid #E0D3CC; /* Marrón claro */
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            color: #4A4A4A; /* Gris oscuro */
+        }
+        #results-section h3 {
+            font-size: 1.25rem;
+            font-weight: 700; /* Negritas para todos los h3 */
+            color: #5C0020; /* Color vino oscuro */
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #EBC8C1; /* Rosa-vino claro */
+        }
+
+        /* Estilos de Tabla de Protocolo */
+        .table-container {
+            border-radius: 0.75rem;
+            overflow-x: auto; /* Permite scroll horizontal en pantallas pequeñas */
+            border: 1px solid #EBC8C1;
+        }
+        table {
+            width: 100%; /* Permitir que la tabla ocupe todo el ancho disponible */
+            border-collapse: collapse;
+            margin-top: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 0.75rem;
+            table-layout: fixed; /* Ayuda a que las columnas se ajusten */
+        }
+        th, td {
+            border: 1px solid #EBC8C1;
+            padding: 0.75rem; /* Padding más compacto */
+            text-align: left;
+            font-size: 0.8em; /* Fuente más pequeña para más compactación */
+            vertical-align: top; /* Alinear contenido al top de la celda */
+            word-wrap: break-word; /* Asegura que el texto largo se rompa */
+        }
+        th {
+            background-color: #5C0020; /* Color vino oscuro */
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #fcf6f5; /* Beige rosado muy claro */
+        }
+
+        /* Mensajes de Error */
+        #error-message {
+            background-color: #fef2f2; /* red-50 */
+            color: #b91c1c; /* red-700 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            border: 1px solid #fca5a5;
+        }
+
+        /* Botones de Acción (Generar, PDF, Imagen, Reiniciar) - MUY DISTINTOS */
+        .action-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background-color: #7d4021; /* Marrón oscuro cálido */
+            color: white;
+            font-weight: 600; /* Semibold */
+            padding: 0.8rem 2.5rem; /* Más padding */
+            border-radius: 0.5rem; /* rounded-lg */
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+            border: 2px solid transparent; /* Borde para el hover */
+            cursor: pointer;
+        }
+        .action-button:hover {
+            background-color: #a05a2c; /* Marrón-naranja más claro */
+            color: white; /* Texto blanco en hover */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+            transform: translateY(-2px); /* Pequeño levantamiento */
+            border-color: #4A4A4A; /* Borde oscuro en hover */
+        }
+        /* Botón de 'Otro' para síntomas */
+        .other-symptom-button {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            background-color: #757575; /* Gris medio */
+            color: white;
+            border-radius: 0.375rem;
+            font-size: 0.8em;
+            font-weight: 500;
+            transition: background-color 0.3s ease-in-out;
+            margin-top: 0.75rem; /* Separación del grid */
+            margin-right: 0.5rem; /* Espacio entre botones si hay varios */
+            border: none;
+            cursor: pointer;
+        }
+        .other-symptom-button:hover {
+            background-color: #4a4a4a; /* Gris oscuro */
+        }
+        .other-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d4c0b4;
+            border-radius: 0.375rem;
+            margin-top: 0.75rem;
+            transition: all 0.3s ease-in-out;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .other-textarea:focus {
+            outline: none;
+            border-color: #7d4021;
+            box-shadow: 0 0 0 3px rgba(125, 64, 33, 0.2);
+        }
+        .hidden-print {
+            /* Clase para ocultar elementos específicamente en la impresión */
+            display: none !important;
+        }
+
+        /* Estilos para la impresión (adaptados a la nueva paleta y visibilidad) */
+        @media print {
+            body > *:not(#print-container) { display: none !important; }
+            #print-container { display: block !important; width: 100%; margin: 0; padding: 0; }
+            body { background-color: white !important; color: black !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .max-w-4xl, .mx-auto, .shadow-lg { max-width: none !important; margin: 0 !important; box-shadow: none !important; }
+            .header-bg { background: none !important; color: black !important; padding-bottom: 0.5rem !important; }
+            .header-bg svg { fill: #5C0020 !important; /* Color vino para el ícono en impresión */ }
+            #results-section h2, #results-section h3 { color: black !important; border-color: #D1D5DB !important; }
+            th { background-color: #E5E7EB !important; color: black !important; }
+            tr:nth-child(even) { background-color: #F9FAFB !important; }
+            .no-print { display: none !important; }
+            html, body { height: auto !important; margin: 0 !important; padding: 0 !important; }
+            #results-section { display: block !important; height: auto !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; }
+            /* Asegurar que las tablas tengan overflow visible o se ajusten */
+            .table-container { overflow-x: visible !important; border: none !important; box-shadow: none !important; }
+            table { min-width: auto !important; width: 100% !important; border: 1px solid #D1D5DB !important; box-shadow: none !important; }
+            th, td { border: 1px solid #D1D5DB !important; font-size: 0.75em !important; padding: 0.5rem !important; } /* Ajuste de fuente y padding para impresión */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+<div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden" id="main-container">
+    <header class="header-bg p-6 text-white flex flex-col items-center text-center">
+        <svg class="header-svg" viewbox="-76 0 512 512.001" xmlns="http://www.w3.org/2000/svg">
+            <path d="m15 234.011719 50.628906-50.621094v-65.800781h45.679688v-15l-63.847656-.003906v-35.1875h127.695312v35.1875h-18.167969v80.804687l50.617188 50.621094v125.289062h15v-131.503906l-50.621094-50.617187v-59.59375h18.171875v-65.1875h-157.695312v65.1875h18.167968v59.59375l-50.628906 50.617187v57.195313h15zm0 0"></path><path d="m222.605469 473.6875h-15v8.855469l-14.445313 14.445312h-163.710937c-5.347657-5.355469-9.097657-9.105469-14.449219-14.449219v-177.546874h-15v183.765624l23.230469 23.230469h176.140625l23.234375-23.234375zm0 0"></path><path d="m197.609375 391.550781c0-12.796875-8.882813-23.558593-20.804687-26.441406.714843-2.4375 1.101562-5.015625 1.101562-7.679687 0-15-12.203125-27.203126-27.199219-27.203126-7.746093 0-14.742187 3.253907-19.703125 8.464844-4.957031-5.210937-11.957031-8.464844-19.703125-8.464844-7.742187 0-14.742187 3.253907-19.699219 8.464844-4.960937-5.210937-11.957031-8.464844-19.703124-8.464844-14.996094 0-27.199219 12.203126-27.199219 27.203126 0 2.664062.386719 5.242187 1.101562 7.679687-11.921875 2.882813-20.804687 13.644531-20.804687 26.441407s8.882812 23.554688 20.804687 26.441407c-.71875 2.433593-1.101562 5.011718-1.101562 7.675781 0 2.664062.382812 5.242187 1.101562 7.679687-11.921875 2.882813-20.804687 13.644532-20.804687 26.441406 0 14.996094 12.203125 27.199219 27.199218 27.199219 7.746094 0 14.746094-3.253906 19.703126-8.464843 4.960937 5.210937 11.957031 8.464843 19.703124 8.464843 7.742188 0 14.742188-3.253906 19.699219-8.464843 4.960938 5.210937 11.957031 8.464843 19.703125 8.464843 7.742188 0 14.742188-3.253906 19.699219-8.464843 4.960937 5.210937 11.957031 8.464843 19.703125 8.464843 15 0 27.203125-12.203125 27.203125-27.199219 0-12.796874-8.882813-23.558593-20.808594-26.441406.71875-2.4375 1.105469-5.015625 1.105469-7.679687 0-2.664063-.386719-5.242188-1.101562-7.675781 11.921874-2.886719 20.804687-13.644532 20.804687-26.441407zm-86.304687 21.914063c6.726562 0 12.203124 5.472656 12.203124 12.203125 0 6.726562-5.476562 12.199219-12.203124 12.199219-6.726563 0-12.203126-5.472657-12.203126-12.199219 0-6.730469 5.476563-12.203125 12.203126-12.203125zm-19.703126-34.117188c6.730469 0 12.203126 5.472656 12.203126 12.203125 0 6.726563-5.472657 12.199219-12.203126 12.199219-6.726562 0-12.199218-5.472656-12.199218-12.199219 0-6.730469 5.472656-12.203125 12.199218-12.203125zm39.402344 24.402344c-6.726562 0-12.199218-5.472656-12.199218-12.199219 0-6.730469 5.472656-12.203125 12.199218-12.203125 6.730469 0 12.203125 5.472656 12.203125 12.203125 0 6.726563-5.472656 12.199219-12.203125 12.199219zm-59.101562 9.714844c6.726562 0 12.199218 5.472656 12.199218 12.203125 0 6.726562-5.472656 12.199219-12.199218 12.199219-6.726563 0-12.203125-5.472657-12.203125-12.199219 0-6.730469 5.476562-12.203125 12.203125-12.203125zm78.804687 24.402344c-6.726562 0-12.203125-5.472657-12.203125-12.203126 0-6.726562 5.476563-12.199218 12.203125-12.199218 6.730469 0 12.203125 5.472656 12.203125 12.199218 0 6.730469-5.476562 12.203126-12.203125 12.203126zm0-92.640626c6.726563 0 12.203125 5.472657 12.203125 12.203126 0 6.726562-5.476562 12.199218-12.203125 12.199218-6.726562 0-12.203125-5.472656-12.203125-12.199218 0-6.730469 5.476563-12.203126 12.203125-12.203126zm-39.402343 0c6.726562 0 12.203124 5.472657 12.203124 12.203126 0 6.726562-5.476562 12.199218-12.203124 12.199218-6.726563 0-12.203126-5.472656-12.203126-12.199218 0-6.730469 5.476563-12.203126 12.203126-12.203126zm-39.402344 0c6.726562 0 12.199218 5.472657 12.199218 12.203126 0 6.726562-5.472656 12.199218-12.199218 12.199218-6.726563 0-12.203125-5.472656-12.203125-12.199218 0-6.730469 5.476562-12.203126 12.203125-12.203126zm-31.902344 46.324219c0-6.730469 5.472656-12.203125 12.203125-12.203125 6.726563 0 12.199219 5.472656 12.199219 12.203125 0 6.730463-5.472656 12.199219-12.199219 12.199219-6.730469 0-12.203125-5.472656-12.203125-12.199219zm12.203125 80.4375c-6.730469 0-12.203125-5.472656-12.203125-12.203125 0-6.726562 5.472656-12.199218 12.203125-12.199218 6.730469 0 12.199219 5.472656 12.199219 12.199218 0 6.730469-5.472656 12.203125-12.199219 12.203125zm39.398437 0c-6.726562 0-12.199218-5.472656-12.199218-12.203125 0-6.726562 5.472656-12.199218 12.199218-12.199218 6.730469 0 12.203126 5.472656 12.203126 12.199218 0 6.730469-5.472657 12.203125-12.203126 12.203125zm39.402344 0c-6.726562 0-12.199218-5.472656-12.199218-12.203125 0-6.726562 5.472656-12.199218 12.199218-12.199218 6.730469 0 12.203125 5.472656 12.203125 12.199218 0 6.730469-5.472656 12.203125-12.203125 12.203125zm51.605469-12.203125c0 6.730469-5.472656 12.203125-12.203125 12.203125-6.726562 0-12.199219-5.472656-12.199219-12.203125 0-6.726562 5.472657-12.199218 12.199219-12.199218 6.730469 0 12.203125 5.472656 12.203125 12.199218zm-12.203125-56.035156c-6.726562 0-12.199219-5.472656-12.199219-12.199219 0-6.730469 5.472657-12.203125 12.199219-12.203125 6.730469 0 12.203125 5.472656 12.203125 12.203125 0 6.730463-5.472656 12.199219-12.203125 12.199219zm0 0"></path>
+        </svg>
+        <div>
+            <h1 class="text-3xl sm:text-4xl font-bold">Homeoplan Pro</h1>
+            <p class="text-white text-sm tracking-wider mt-1">Generador de Protocolos de Homeopatía</p>
+        </div>
+    </header>
+    <main class="p-5 sm:p-8" id="print-container">
+        <div class="no-print" id="form-container">
+            <form class="space-y-8" id="patient-form">
+                <section>
+                    <h2>Datos del Terapeuta</h2> <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="therapist-name">Nombre del Terapeuta</label> <input class="w-full p-2 border border-slate-300 rounded-md transition" id="therapist-name" placeholder="Ej. Dr(a). Elena Ríos" type="text"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="current-date-time">Fecha y Hora Actual</label> <input class="w-full p-2 border border-slate-300 rounded-md bg-slate-100" id="current-date-time" readonly="" type="text"/>
+                        </div>
+                    </div>
+                </section>
+                <section>
+                    <h2>Datos del Paciente</h2> <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="patient-name">Nombre Completo</label> <input class="w-full p-2 border border-slate-300 rounded-md transition" id="patient-name" placeholder="Ej. Ana García" type="text"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="patient-age">Edad</label> <input class="w-full p-2 border border-slate-300 rounded-md transition" id="patient-age" min="1" placeholder="Años" type="number"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="patient-gender">Sexo</label> <select class="w-full p-2 border border-slate-300 rounded-md transition bg-white" id="patient-gender">
+                                <option value="Femenino">Femenino</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="patient-weight">Peso (kg)</label> <input class="w-full p-2 border border-slate-300 rounded-md transition" id="patient-weight" min="1" placeholder="Ej. 70" type="number"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="patient-height">Estatura (cm)</label> <input class="w-full p-2 border border-slate-300 rounded-md transition" id="patient-height" min="1" placeholder="Ej. 170" type="number"/>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="patient-bmi">IMC</label> <input class="w-full p-2 border border-slate-300 rounded-md bg-slate-100" id="patient-bmi" readonly="" type="text"/>
+                        </div>
+                    </div>
+                </section>
+                <section>
+                    <h2>Síntomas Clave y Rubricas</h2> <p class="text-sm text-slate-600 mb-4">Seleccione los síntomas más característicos del paciente, prestando atención a modalidades y generalidades. Intente seleccionar al menos 3-5 síntomas clave para una mejor sugerencia.</p>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-lg mb-3 text-slate-700">Síntomas Mentales y Emocionales</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="mental-symptoms-container">
+                        </div>
+                        <button class="other-symptom-button" data-target="other-mental-symptoms-text" type="button">
+                            <svg class="h-4 w-4 mr-2" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" fill-rule="evenodd"></path></svg>
+                                Otro
+                            </button>
+                        <textarea class="other-textarea hidden" id="other-mental-symptoms-text" placeholder="Describa otros síntomas mentales o emocionales aquí..." rows="2"></textarea>
+                    </div>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-lg mb-3 text-slate-700">Síntomas Físicos Generales</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="general-physical-symptoms-container">
+                        </div>
+                        <button class="other-symptom-button" data-target="other-general-physical-symptoms-text" type="button">
+                            <svg class="h-4 w-4 mr-2" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" fill-rule="evenodd"></path></svg>
+                                Otro
+                            </button>
+                        <textarea class="other-textarea hidden" id="other-general-physical-symptoms-text" placeholder="Describa otros síntomas físicos generales aquí..." rows="2"></textarea>
+                    </div>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-lg mb-3 text-slate-700">Síntomas Físicos Particulares</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="particular-physical-symptoms-container">
+                        </div>
+                        <button class="other-symptom-button" data-target="other-particular-physical-symptoms-text" type="button">
+                            <svg class="h-4 w-4 mr-2" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" fill-rule="evenodd"></path></svg>
+                                Otro
+                            </button>
+                        <textarea class="other-textarea hidden" id="other-particular-physical-symptoms-text" placeholder="Describa otros síntomas físicos particulares aquí..." rows="2"></textarea>
+                    </div>
+                    <div class="mb-6">
+                        <h3 class="font-bold text-lg mb-3 text-slate-700">Modalidades y Etiología</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="modalities-etiology-container">
+                        </div>
+                        <button class="other-symptom-button" data-target="other-modalities-etiology-text" type="button">
+                            <svg class="h-4 w-4 mr-2" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" fill-rule="evenodd"></path></svg>
+                                Otro
+                            </button>
+                        <textarea class="other-textarea hidden" id="other-modalities-etiology-text" placeholder="Describa otras modalidades o etiologías aquí..." rows="2"></textarea>
+                    </div>
+                </section>
+                <section>
+                    <h2>Evaluación Clínica Adicional</h2> <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="current-medications">Medicamentos Actuales</label> <textarea class="w-full p-2 border border-slate-300 rounded-md transition" id="current-medications" placeholder="Ej. Antihipertensivos, analgésicos ocasionales." rows="2"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="allergies-conditions">Alergias o Condiciones Médicas Previas</label> <textarea class="w-full p-2 border border-slate-300 rounded-md transition" id="allergies-conditions" placeholder="Ej. Alergia a la penicilina, asma infantil, colecistectomía." rows="2"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="expected-results">Resultados Esperados del Tratamiento</label> <textarea class="w-full p-2 border border-slate-300 rounded-md transition" id="expected-results" placeholder="Ej. Disminución de la ansiedad, mejora en la calidad del sueño, reducción de la frecuencia de migrañas." rows="2"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-bold text-slate-700 mb-1" for="clinical-comments">Observaciones Generales del Terapeuta</label> <textarea class="w-full p-2 border border-slate-300 rounded-md transition" id="clinical-comments" placeholder="Ej. Paciente muy sensible al ruido, ha probado múltiples tratamientos alopáticos sin éxito." rows="3"></textarea>
+                        </div>
+                    </div>
+                </section>
+                <div class="hidden p-4 my-4 text-sm text-red-800 rounded-lg bg-red-100 border border-red-300" id="error-message" role="alert">
+                    <span class="font-medium">Error:</span> <span id="error-text"></span>
+                </div>
+                <div class="text-center pt-4">
+                    <button class="action-button w-full md:w-auto" id="generate-btn" type="button">
+                        Generar Protocolo Homeopático
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div id="results-section" style="display: none; background:white; padding:30px; border-radius:20px; box-shadow:0 0 30px rgba(0,0,0,0.1);">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 text-center">Protocolo Homeopático Sugerido</h2>
+            <div class="bg-slate-50 p-6 rounded-lg shadow space-y-6">
+                <section id="therapist-summary-report">
+                    <h3>Datos del Terapeuta</h3>
+                    <p><strong>Terapeuta:</strong> <span id="summary-therapist-name"></span></p>
+                    <p><strong>Fecha y Hora de Creación:</strong> <span id="summary-current-date-time"></span></p>
+                </section>
+                <section id="patient-summary-report">
+                    <h3>Datos del Paciente</h3>
+                    <p><strong>Paciente:</strong> <span id="summary-name"></span></p>
+                    <p><strong>Edad:</strong> <span id="summary-age"></span> años | <strong>Sexo:</strong> <span id="summary-gender"></span></p>
+                    <p><strong>Medicamentos Actuales:</strong> <span id="summary-current-medications"></span></p>
+                    <p><strong>Alergias o Condiciones Previas:</strong> <span id="summary-allergies-conditions"></span></p>
+                    <p><strong>Resultados Terapéuticos Esperados:</strong> <span id="summary-expected-results"></span></p>
+                </section>
+                <section>
+                    <h3>Síntomas Reportados</h3>
+                    <ul class="list-disc list-inside ml-4 text-sm" id="summary-symptoms"></ul>
+                    <p class="text-sm mt-2"><strong>Otros Síntomas Mentales/Emocionales:</strong> <span id="summary-other-mental-symptoms-text"></span></p>
+                    <p class="text-sm mt-1"><strong>Otros Síntomas Físicos Generales:</strong> <span id="summary-other-general-physical-symptoms-text"></span></p>
+                    <p class="text-sm mt-1"><strong>Otros Síntomas Físicos Particulares:</strong> <span id="summary-other-particular-physical-symptoms-text"></span></p>
+                    <p class="text-sm mt-1"><strong>Otras Modalidades/Etiologías:</strong> <span id="summary-other-modalities-etiology-text"></span></p>
+                </section>
+                <section>
+                    <h3>Remedios Homeopáticos Sugeridos</h3>
+                    <div class="overflow-x-auto table-container">
+                        <table class="min-w-full divide-y divide-gray-200" id="protocol-table">
+                            <thead>
+                                <tr>
+                                    <th>Remedio Homeopático</th>
+                                    <th>Potencia Sugerida</th>
+                                    <th>Dosis/Frecuencia</th>
+                                    <th>Síntomas Clave Asociados</th>
+                                    <th>Modalidades y Etiología</th>
+                                    <th>Comentarios/Consejos</th>
+                                </tr>
+                            </thead>
+                            <tbody id="protocol-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="text-xs text-red-700 mt-4 font-semibold">
+                        *IMPORTANTE: Este protocolo es una SUGERENCIA basada en los síntomas seleccionados. La homeopatía requiere un análisis profundo e individualizado. La decisión final del remedio y posología siempre debe ser tomada por un homeópata calificado, considerando la totalidad sintomática y la vitalidad del paciente.
+                    </p>
+                </section>
+                <section id="observations-section-report">
+                    <h3>Observaciones del Terapeuta</h3>
+                    <div class="p-4 border rounded-md bg-white" id="summary-clinical-comments">
+                    </div>
+                </section>
+                <section class="pt-8 text-center text-xs text-slate-500">
+                    <p>Generado por Homeoplan Pro</p>
+                    <p>Fecha del protocolo: <span id="protocol-date"></span></p>
+                    <p>Terapeuta: <span id="therapist-name-report"></span></p>
+                </section>
+            </div>
+            <div class="mt-8 flex justify-center gap-4 no-print">
+                <button class="action-button sm:w-auto" id="generate-image-btn">
+                    <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" fill-rule="evenodd"></path></svg>
+                    Generar Imagen del Protocolo
+                </button>
+                <button class="action-button sm:w-auto" id="reset-btn">
+                    <svg class="h-5 w-5" fill="currentColor" viewbox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" fill-rule="evenodd"></path></svg>
+                    Reiniciar
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Elementos del DOM ---
+        const therapistNameInput = document.getElementById('therapist-name');
+        const currentDateTimeInput = document.getElementById('current-date-time');
+        const patientNameInput = document.getElementById('patient-name');
+        const patientAgeInput = document.getElementById('patient-age');
+        const patientGenderInput = document.getElementById('patient-gender');
+        // symptomStartDateInput no existe en el HTML, se elimina la referencia o se añade el elemento si es necesario
+        // const symptomStartDateInput = document.getElementById('symptom-start-date'); 
+        const currentMedicationsInput = document.getElementById('current-medications');
+        const allergiesConditionsInput = document.getElementById('allergies-conditions');
+        const expectedResultsInput = document.getElementById('expected-results');
+        const clinicalCommentsInput = document.getElementById('clinical-comments');
+        
+        // Textareas para "Otros Síntomas Descriptivos"
+        const otherMentalSymptomsTextInput = document.getElementById('other-mental-symptoms-text');
+        const otherGeneralPhysicalSymptomsTextInput = document.getElementById('other-general-physical-symptoms-text');
+        const otherParticularPhysicalSymptomsTextInput = document.getElementById('other-particular-physical-symptoms-text');
+        const otherModalitiesEtiologyTextInput = document.getElementById('other-modalities-etiology-text');
+
+        const mentalSymptomsContainer = document.getElementById('mental-symptoms-container');
+        const generalPhysicalSymptomsContainer = document.getElementById('general-physical-symptoms-container');
+        const particularPhysicalSymptomsContainer = document.getElementById('particular-physical-symptoms-container');
+        const modalitiesEtiologyContainer = document.getElementById('modalities-etiology-container');
+
+        const generateBtn = document.getElementById('generate-btn'); // Referencia al botón del formulario
+        const resultsSection = document.getElementById('results-section');
+        const formContainer = document.getElementById('form-container');
+        const resetBtn = document.getElementById('reset-btn');
+        const errorBox = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+
+        // --- Ocultar la sección de resultados al inicio ---
+        resultsSection.style.display = 'none';
+
+        // --- Establecer Fecha y Hora Actual al cargar ---
+        function setDateTime() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            currentDateTimeInput.value = now.toLocaleDateString('es-MX', options);
+        }
+        setDateTime();
+
+        // --- Base de Datos de Rubricas (Síntomas) ---
+        const homeopathicRubrics = {
+            mentalEmotional: [
+                { id: 'ansiedad_general', label: 'Ansiedad general (peor en multitudes)', key: 'ansiedad_general' },
+                { id: 'irritabilidad_facil', label: 'Irritabilidad fácil, impaciencia', key: 'irritabilidad_facil' },
+                { id: 'tristeza_consuelo', label: 'Tristeza que mejora con el consuelo', key: 'tristeza_consuelo' },
+                { id: 'miedo_oscuridad', label: 'Miedo a la oscuridad (con agitación)', key: 'miedo_oscuridad' },
+                { id: 'timidez_indecision', label: 'Timidez, indecisión, suave', key: 'timidez_indecision' },
+                { id: 'impulsividad_ira', label: 'Impulsividad, arrebatos de ira', key: 'impulsividad_ira' },
+                { id: 'indiferencia', label: 'Indiferencia, apatía (hacia seres queridos)', key: 'indiferencia' },
+                { id: 'inquietud_fisica_mental', label: 'Inquietud física y mental (peor de noche)', key: 'inquietud' },
+                { id: 'melancolia_desesperacion', label: 'Melancolía, desesperación (por su salud)', key: 'melancolia' },
+                { id: 'perfeccionismo_rigidez', label: 'Perfeccionismo, rigidez mental', key: 'perfeccionismo_rigidez' },
+                { id: 'miedo_muerte', label: 'Miedo a la muerte (con predicción de la hora)', key: 'miedo_muerte' },
+                { id: 'ansiedad_salud', label: 'Ansiedad por la salud (hipocondría)', key: 'ansiedad_salud' },
+                { id: 'memoria_debil', label: 'Memoria débil, dificultad para recordar', key: 'memoria_debil' },
+                { id: 'sensibilidad_ruido', label: 'Sensibilidad extrema al ruido', key: 'sensibilidad_ruido' },
+                { id: 'mente_ocupada_pensamientos', label: 'Mente ocupada, muchos pensamientos', key: 'mente_ocupada_pensamientos' },
+                { id: 'deseo_viajar', label: 'Deseo de viajar, de cambio', key: 'deseo_viajar' },
+                { id: 'averg_publico', label: 'Aversión a la compañía, desea estar solo', key: 'averg_publico' },
+                { id: 'tristeza_musica', label: 'Tristeza que mejora o empeora con la música', key: 'tristeza_musica' },
+                { id: 'falta_confianza', label: 'Falta de confianza en sí mismo', key: 'falta_confianza' },
+                { id: 'llanto_facil', label: 'Llanto fácil, sentimental', key: 'llanto_facil' }
+            ],
+            generalPhysical: [
+                { id: 'fiebre_sin_sed', label: 'Fiebre sin sed (con sudores)', key: 'fiebre_sin_sed' },
+                { id: 'debilidad_extrema', label: 'Debilidad extrema, agotamiento', key: 'debilidad_extrema' },
+                { id: 'dolor_quemante_mejora_calor', label: 'Dolores quemantes que mejoran con calor', key: 'dolor_quemante_mejora_calor' },
+                { id: 'dolor_pulsatil', label: 'Dolor pulsátil, martillante', key: 'dolor_pulsatil' },
+                { id: 'dolor_agudo_punzante', label: 'Dolor agudo, punzante (peor por movimiento)', key: 'dolor_agudo_punzante' },
+                { id: 'sudoracion_profusa', label: 'Sudoración profusa (fría, pegajosa)', key: 'sudoracion_profusa' },
+                { id: 'escalofrios_intenso', label: 'Escalofríos intensos (sin fiebre real)', key: 'escalofrios_intenso' },
+                { id: 'sequedad_mucosas', label: 'Sequedad de mucosas (boca, garganta)', key: 'sequedad_mucosas' },
+                { id: 'dolor_mejora_movimiento_lento', label: 'Dolor mejora con movimiento lento y continuo', key: 'dolor_mejora_movimiento_lento' },
+                { id: 'dolor_empeora_movimiento_inicio', label: 'Dolor empeora con el movimiento inicial', key: 'dolor_empeora_movimiento_inicio' },
+                { id: 'sed_grandes_cantidades', label: 'Sed de grandes cantidades de agua (a intervalos)', key: 'sed_grandes_cantidades' },
+                { id: 'sed_pequenas_cantidades', label: 'Sed de pequeñas cantidades de agua (frecuente)', key: 'sed_pequenas_cantidades' },
+                { id: 'intolerancia_al_calor', label: 'Intolerancia general al calor', key: 'intolerancia_al_calor' },
+                { id: 'intolerancia_al_frio', label: 'Intolerancia general al frío', key: 'intolerancia_al_frio' },
+                { id: 'lateralidad_derecha', label: 'Síntomas predominantemente del lado derecho', key: 'lateralidad_derecha' },
+                { id: 'lateralidad_izquierda', label: 'Síntomas predominantemente del lado izquierdo', key: 'lateralidad_izquierda' },
+                { id: 'deseo_sal', label: 'Deseo de sal', key: 'deseo_sal' },
+                { id: 'aversión_grasa', label: 'Aversión a la grasa', key: 'aversión_grasa' },
+                { id: 'deseo_dulces', label: 'Deseo de dulces', key: 'deseo_dulces' },
+                { id: 'agravacion_por_reposo', label: 'Agravación por el reposo', key: 'agravacion_por_reposo' },
+                { id: 'mejor_por_ejercicio', label: 'Mejora por el ejercicio', key: 'mejor_por_ejercicio' },
+                { id: 'deseo_aire_fresco', label: 'Deseo de aire fresco (o espacios abiertos)', key: 'deseo_aire_fresco' },
+                { id: 'sensacion_hinchazon', label: 'Sensación de hinchazón o plenitud', key: 'sensacion_hinchazon' },
+                { id: 'dolor_migratorio', label: 'Dolores migratorios (cambian de lugar)', key: 'dolor_migratorio' },
+                { id: 'calambres_generalizados', label: 'Calambres generalizados', key: 'calambres_generalizados' },
+                { id: 'cansancio_manana', label: 'Cansancio o debilidad al despertar', key: 'cansancio_manana' },
+                { id: 'sensacion_tension', label: 'Sensación de tensión o constricción', key: 'sensacion_tension' },
+                { id: 'picazon_generalizada', label: 'Picazón generalizada (sin erupción visible)', key: 'picazon_generalizada' },
+                { id: 'hormigueo_entumecimiento', label: 'Hormigueo o entumecimiento en extremidades', key: 'hormigueo_entumecimiento' },
+                { id: 'mejor_presion_fuerte', label: 'Mejora por presión fuerte', key: 'mejor_presion_fuerte' }
+            ],
+            particularPhysical: [
+                { id: 'dolor_garganta_derecho', label: 'Dolor de garganta lado derecho (peor al tragar)', key: 'dolor_garganta_derecho' },
+                { id: 'dolor_garganta_izquierdo', label: 'Dolor de garganta lado izquierdo (a derecha)', key: 'dolor_garganta_izquierdo' },
+                { id: 'erupcion_vesicular_picazon', label: 'Erupción vesicular con picazón, quemante', key: 'erupcion_vesicular_picazon' },
+                { id: 'problemas_digestivos_excesos', label: 'Problemas digestivos por excesos (comida, alcohol)', key: 'problemas_digestivos_excesos' },
+                { id: 'estreñimiento_ineficaz', label: 'Estreñimiento con deseo ineficaz (o heces duras)', key: 'estreñimiento_ineficaz' },
+                { id: 'diarrea_aguda', label: 'Diarrea aguda (peor por la mañana)', key: 'diarrea_aguda' },
+                { id: 'tos_seca_peor_noche', label: 'Tos seca, peor por la noche (o al acostarse)', key: 'tos_seca_peor_noche' },
+                { id: 'secreciones_espesas_amarillas', label: 'Secreciones espesas, amarillas (nasales, bronquiales)', key: 'secreciones_espesas_amarillas' },
+                { id: 'dolor_articulaciones_inflamadas', label: 'Dolor en articulaciones inflamadas (mejor movimiento)', key: 'dolor_articulaciones_inflamadas' },
+                { id: 'ojos_ardor_lagrimeo', label: 'Ojos con ardor y lagrimeo (irritante, acuoso)', key: 'ojos_ardor_lagrimeo' },
+                { id: 'nariz_fluido_ardor', label: 'Nariz con fluido acuoso, ardiente (que excoria)', key: 'nariz_fluido_ardor' },
+                { id: 'cefalea_frontal_pulsatil', label: 'Cefalea frontal pulsátil', key: 'cefalea_frontal_pulsatil' },
+                { id: 'vertigo_al_levantarse', label: 'Vértigo al levantarse o al mover la cabeza', key: 'vertigo_al_levantarse' },
+                { id: 'dolor_estomago_presion', label: 'Dolor de estómago que mejora con presión', key: 'dolor_estomago_presion' },
+                { id: 'eructos_acidos_quemantes', label: 'Eructos ácidos, quemantes', key: 'eructos_acidos_quemantes' },
+                { id: 'ardor_recto_despues_evacuar', label: 'Ardor en el recto después de evacuar', key: 'ardor_recto_despues_evacuar' },
+                { id: 'inflamacion_ganglios_cuello', label: 'Inflamación de ganglios en cuello o axilas', key: 'inflamacion_ganglios_cuello' },
+                { id: 'sensacion_bola_garganta', label: 'Sensación de bola o nudo en la garganta', key: 'sensacion_bola_garganta' },
+                { id: 'opresion_pecho', label: 'Opresión en el pecho (peor por ansiedad)', key: 'opresion_pecho' },
+                { id: 'dolor_espalda_lumbar', label: 'Dolor de espalda lumbar (mejor por presión)', key: 'dolor_espalda_lumbar' },
+                { id: 'hinchazon_pies_tobillos', label: 'Hinchazón en pies y tobillos (peor al final del día)', key: 'hinchazon_pies_tobillos' },
+                { id: 'piel_seca_agrietada', label: 'Piel seca, agrietada, con tendencia a eczemas', key: 'piel_seca_agrietada' },
+                { id: 'acne_adolescente_doloroso', label: 'Acné en adolescentes, doloroso', key: 'acne_adolescente_doloroso' },
+                { id: 'sensacion_arena_ojos', label: 'Sensación de arena en los ojos', key: 'sensacion_arena_ojos' },
+                { id: 'congestion_nasal_alternante', label: 'Congestión nasal que alterna lados', key: 'congestion_nasal_alternante' },
+                { id: 'dolor_oido_punzante', label: 'Dolor de oído punzante (peor de noche)', key: 'dolor_oido_punzante' },
+                { id: 'problemas_urinarios_frecuencia', label: 'Problemas urinarios: frecuencia, ardor', key: 'problemas_urinarios_frecuencia' },
+                { id: 'hemorroides_sangrantes', label: 'Hemorroides sangrantes, dolorosas', key: 'hemorroides_sangrantes' },
+                { id: 'debilidad_piernas', label: 'Debilidad o pesadez en las piernas', key: 'debilidad_piernas' },
+                { id: 'sudor_pies_ofensivo', label: 'Sudoración en los pies, ofensiva', key: 'sudor_pies_ofensivo' }
+            ],
+            modalitiesEtiology: [
+                { id: 'empeora_calor', label: 'Empeora por el calor (habitación, ropa)', key: 'empeora_calor' },
+                { id: 'mejora_aire_fresco', label: 'Mejora al aire fresco, al aire libre', key: 'mejora_aire_fresco' },
+                { id: 'empeora_noche', label: 'Empeora por la noche (especialmente medianoche)', key: 'empeora_noche' },
+                { id: 'mejora_reposo_absoluto', label: 'Mejora con el reposo absoluto', key: 'mejora_reposo_absoluto' },
+                { id: 'empeora_contacto', label: 'Empeora al menor contacto o movimiento', key: 'empeora_contacto' },
+                { id: 'etiologia_golpe_trauma', label: 'Aparición después de un golpe o trauma', key: 'etiologia_golpe_trauma' },
+                { id: 'etiologia_sustos', label: 'Síntomas después de sustos o impresiones fuertes', key: 'etiologia_sustos' },
+                { id: 'etiologia_duelo', label: 'Síntomas después de un duelo o pena', key: 'etiologia_duelo' },
+                { id: 'empeora_humedad', label: 'Empeora por el frío húmedo', key: 'empeora_humedad' },
+                { id: 'mejora_calor_seco', label: 'Mejora por el calor seco', key: 'mejora_calor_seco' },
+                { id: 'empeora_antes_tormenta', label: 'Empeora antes de una tormenta', key: 'empeora_antes_tormenta' },
+                { id: 'mejora_despues_tormenta', label: 'Mejora después de una tormenta', key: 'mejora_despues_tormenta' },
+                { id: 'empeora_al_despertar', label: 'Empeora al despertar por la mañana', key: 'empeora_al_despertar' },
+                { id: 'mejora_por_el_movimiento_rapido', label: 'Mejora por el movimiento rápido', key: 'mejora_por_el_movimiento_rapido' },
+                { id: 'empeora_por_presion', label: 'Empeora por la presión (apretar)', key: 'empeora_por_presion' },
+                { id: 'etiologia_supresion_secreciones', label: 'Aparición después de la supresión de secreciones', key: 'etiologia_supresion_secreciones' },
+                { id: 'empeora_periodicamente', label: 'Empeora periódicamente (cada X días/meses)', key: 'empeora_periodicamente' },
+                { id: 'mejora_por_el_vomito', label: 'Mejora por el vómito', key: 'mejora_por_el_vomito' },
+                { id: 'empeora_por_aire_seco', label: 'Empeora por el aire seco (viento)', key: 'empeora_por_aire_seco' },
+                { id: 'mejor_al_aire_libre', label: 'Mejora al aire libre', key: 'mejor_al_aire_libre' }
+            ]
+        };
+
+        // --- Base de Datos de Materia Médica Simplificada ---
+        const homeopathicMateriaMedica = [
+            {
+                name: 'Arnica Montana',
+                potencies: ['6X', '30C', '200C'],
+                dosisExample: '5 glóbulos cada 4 horas, o disolver 5 glóbulos en 1/2 vaso de agua y tomar 1 cucharada cada hora.',
+                keyRubrics: ['debilidad_extrema', 'dolor_pulsatil', 'empeora_contacto', 'dolor_empeora_movimiento_inicio', 'mejora_reposo_absoluto', 'etiologia_golpe_trauma'],
+                comments: 'Principal remedio para traumatismos, golpes, contusiones, sobreesfuerzo y dolor muscular. Sensación de estar magullado. El paciente puede negar su enfermedad o decir que está bien. No usar sobre heridas abiertas.'
+            },
+            {
+                name: 'Nux Vomica',
+                potencies: ['6X', '30C', '200C'],
+                dosisExample: '3 glóbulos 3 veces al día antes de comidas. En casos agudos, 1 dosis única 200C al acostarse.',
+                keyRubrics: ['irritabilidad_facil', 'impulsividad_ira', 'problemas_digestivos_excesos', 'estreñimiento_ineficaz', 'sensibilidad_ruido', 'empeora_por_presion'],
+                comments: 'Indicado para personas excitables, irritables, con vida sedentaria y problemas digestivos por excesos (café, alcohol, comida). Son impacientes, quisquillosos y sensibles al ruido, olores y luz. Agravación por el enfado y por las mañanas.'
+            },
+            {
+                name: 'Pulsatilla',
+            potencies: ['6C', '30C', '200C'],
+                dosisExample: '5 glóbulos 3 veces al día. Reducir la frecuencia al mejorar los síntomas.',
+                keyRubrics: ['tristeza_consuelo', 'timidez_indecision', 'secreciones_espesas_amarillas', 'empeora_calor', 'mejora_aire_fresco', 'dolor_mejora_movimiento_lento', 'llanto_facil', 'dolor_migratorio', 'deseo_aire_fresco'],
+                comments: 'Para personalidades suaves, lloronas, que buscan consuelo. Los síntomas son cambiantes y erráticos. Afecciones de la mujer, resfriados con secreciones verdosas/amarillas. Siempre con aversión al calor y mejora con el aire fresco y el movimiento suave.'
+            },
+            {
+                name: 'Arsenicum Album',
+                potencies: ['6C', '30C', '200C'],
+                dosisExample: '5 glóbulos cada 2-4 horas en agudos. 5 glóbulos 1-2 veces al día en crónicos.',
+                keyRubrics: ['ansiedad_general', 'inquietud', 'miedo_oscuridad', 'fiebre_sin_sed', 'debilidad_extrema', 'dolor_quemante_mejora_calor', 'sequedad_mucosas', 'empeora_noche', 'miedo_muerte', 'ansiedad_salud', 'sed_pequenas_cantidades'],
+                comments: 'Gran remedio para ansiedad con inquietud, agotamiento pero con necesidad de moverse. Dolores quemantes que mejoran con el calor. Afecciones digestivas y respiratorias. Miedo a la muerte y preocupación por la salud. Peor a medianoche.'
+            },
+            {
+                name: 'Bryonia Alba',
+                potencies: ['6C', '30C', '200C'],
+                dosisExample: '5 glóbulos cada 3-6 horas en agudos. 5 glóbulos 1 vez al día en crónicos.',
+                keyRubrics: ['irritabilidad_facil', 'sequedad_mucosas', 'dolor_agudo_punzante', 'dolor_empeora_movimiento_inicio', 'mejora_reposo_absoluto', 'sed_grandes_cantidades'],
+                comments: 'Para dolores agudos, punzantes, que empeoran con el más mínimo movimiento. Deseo de estar solo y en silencio. Gran sed de grandes cantidades de agua fría a intervalos largos. Gripe con dolores osteomusculares. Boca y labios muy secos.'
+            },
+            {
+                name: 'Rhus Toxicodendron',
+                potencies: ['6X', '30C', '200C'],
+                dosisExample: '5 glóbulos cada 2-4 horas en agudos. 5 glóbulos 1-2 veces al día en crónicos.',
+                keyRubrics: ['inquietud', 'dolor_empeora_movimiento_inicio', 'dolor_mejora_movimiento_lento', 'erupcion_vesicular_picazon', 'escalofrios_intenso', 'empeora_humedad', 'mejora_calor_seco', 'etiologia_golpe_trauma', 'rigidez_dolorosa_articulaciones'],
+                comments: 'Clásico para dolores articulares y musculares que empeoran al inicio del movimiento pero mejoran con el movimiento continuo. Rigidez que mejora con el ejercicio. Erupciones cutáneas con vesículas y picazón. Empeora por el frío húmedo.'
+            },
+            {
+                name: 'Sulphur',
+                potencies: ['30C', '200C'],
+                dosisExample: '1 dosis de 30C semanal, o 200C mensual. Evitar repeticiones frecuentes.',
+                keyRubrics: ['irritabilidad_facil', 'indiferencia', 'intolerancia_al_calor', 'sudoracion_profusa', 'piel_seca_agrietada', 'picazon_generalizada', 'empeora_por_calor_cama', 'deseo_dulces', 'cansancio_manana'],
+                comments: 'Gran remedio constitucional. Persona desaliñada, irritable, con sensaciones de ardor. Picazón intensa que empeora con el calor de la cama. Deseos de dulces y aversión al baño. Afecciones crónicas de piel y mucosas.'
+            },
+            {
+                name: 'Lycopodium Clavatum',
+                potencies: ['30C', '200C'],
+                dosisExample: '5 glóbulos 1-2 veces al día. Mejorar frecuencia al mejorar.',
+                keyRubrics: ['ansiedad_general', 'timidez_indecision', 'sensacion_hinchazon', 'problemas_digestivos_excesos', 'lateralidad_derecha', 'cefalea_frontal_pulsatil', 'empeora_noche', 'deseo_dulces', 'falta_confianza', 'congestion_nasal_alternante'],
+                comments: 'Para personas con ansiedad anticipatoria, falta de confianza que ocultan con bravuconería. Problemas digestivos con gases y sensación de plenitud. Empeoran de 4 a 8 PM. Lateralidad derecha o de derecha a izquierda.'
+            },
+            {
+                name: 'Sepia Officinalis',
+                potencies: ['30C', '200C'],
+                dosisExample: '1 dosis de 30C semanal o 200C mensual. No repetir a menudo.',
+                keyRubrics: ['indiferencia', 'tristeza_consuelo_no_mejora', 'cansancio_manana', 'lateralidad_izquierda', 'prolapso_sensacion', 'aversión_sexo', 'irritabilidad_facil', 'deseo_bailar', 'empeora_antes_menses'],
+                comments: 'Remedio para estados de indiferencia, apatía, sobre todo en mujeres con agotamiento. Mejora con el ejercicio vigoroso. Prolapsos, sensación de bola interna. Irritable con la familia, pero mejor en compañía pública. Deseo de alimentos ácidos.'
+            },
+            {
+                name: 'Ignatia Amara',
+                potencies: ['30C', '200C'],
+                dosisExample: '3 glóbulos 3 veces al día en agudos. Reducir al mejorar.',
+                keyRubrics: ['duelo_pena', 'cambios_humor_rapidos', 'sensacion_bola_garganta', 'dolor_migratorio', 'espasmos_musculares', 'tos_seca_nerviosa', 'suspiros_involuntarios', 'etiologia_duelo', 'tristeza_paradójica'],
+                comments: 'Para síntomas que aparecen después de un disgusto, duelo, pena. Contradicciones, cambios de humor rápidos. Sensación de bola en la garganta. Suspiros involuntarios. Histeria y afecciones nerviosas. Mejora al distraerse.'
+            },
+            {
+                name: 'Calcarea Carbonica',
+                potencies: ['30C', '200C'],
+                dosisExample: '1 dosis de 30C semanal o 200C mensual.',
+                keyRubrics: ['timidez_indecision', 'miedo_oscuridad', 'sudoracion_profusa_cabeza', 'intolerancia_al_frio', 'deseo_huevos', 'piel_seca_agrietada', 'huesos_debilidad', 'aumento_peso'],
+                comments: 'Constitución "carbónica": tendencia a engordar, lentitud, timidez. Sudoración en la cabeza de noche. Miedo a la oscuridad, a la miseria. Deseo de huevos. Huesos débiles, crecimiento lento. Afecciones glandulares.'
+            },
+            {
+                name: 'Belladonna',
+                potencies: ['6C', '30C'],
+                dosisExample: '5 glóbulos cada 1-2 horas en agudos.',
+                keyRubrics: ['fiebre_sin_sed', 'dolor_pulsatil', 'dolor_agudo_punzante', 'escalofrios_intenso', 'sequedad_mucosas', 'intolerancia_al_calor', 'lateralidad_derecha', 'cefalea_frontal_pulsatil', 'rostro_rojo_caliente', 'dilatacion_pupilas'],
+                comments: 'Remedio para afecciones agudas de aparición súbita y violenta. Cara roja y caliente, pupilas dilatadas. Dolores pulsátiles. Fiebre alta con delirio. Congestiones. Peor por el contacto, el movimiento y el aire frío.'
+            },
+            {
+                name: 'Gelsemium Sempervirens',
+                potencies: ['6C', '30C'],
+                dosisExample: '5 glóbulos 3 veces al día.',
+                keyRubrics: ['debilidad_extrema', 'temblores', 'somnolencia', 'falta_de_coordinacion', 'escalofrios_sin_sed', 'miedo_publico', 'cefalea_occipital', 'vertigo_al_levantarse', 'etiologia_sustos', 'empeora_antes_evento'],
+                comments: 'Para debilidad, pesadez, temblores. Gripe con escalofríos y sin sed. Ansiedad por anticipación (exámenes, hablar en público). Mareos, párpados pesados. Mejora después de la micción.'
+            }
+            // Aquí se añadirían muchos más remedios y sus rúbricas clave.
+        ];
+
+        // --- Funciones de Utilidad ---
+
+        // Función para poblar dinámicamente los checkboxes
+        function populateRubricsCheckboxes() {
+            const categories = {
+                'mental-symptoms-container': homeopathicRubrics.mentalEmotional,
+                'general-physical-symptoms-container': homeopathicRubrics.generalPhysical,
+                'particular-physical-symptoms-container': homeopathicRubrics.particularPhysical,
+                'modalities-etiology-container': homeopathicRubrics.modalitiesEtiology
+            };
+
+            for (const containerId in categories) {
+                const container = document.getElementById(containerId);
+                container.innerHTML = ''; // Limpiar antes de rellenar
+                categories[containerId].forEach(rubric => {
+                    const div = document.createElement('div');
+                    div.innerHTML = `
+                        <input type="checkbox" id="${rubric.id}" value="${rubric.key}" data-label="${rubric.label}">
+                        <label for="${rubric.id}" class="checkbox-label">${rubric.label}</label>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+        }
+
+        // Muestra un mensaje de error en la caja de errores
+        const showErrorMessage = (message) => {
+            errorText.textContent = message;
+            errorBox.classList.remove('hidden');
+            setTimeout(() => { errorBox.classList.add('hidden'); }, 7000); // Ocultar después de 7 segundos
+        };
+
+        // --- Lógica Principal de Generación de Protocolo ---
+        const generateProtocol = () => {
+            // 1. Recopilar Datos del Formulario
+            const therapistName = therapistNameInput.value.trim();
+            const currentDateTime = currentDateTimeInput.value; 
+            const patientName = patientNameInput.value.trim();
+            const patientAge = patientAgeInput.value.trim();
+            const patientGender = patientGenderInput.value;
+            // symptomStartDateInput no existe en el HTML, se ignora o se asigna valor predeterminado
+            const symptomStartDate = ''; // Puedes cambiar esto si añades el input al HTML
+            const currentMedications = currentMedicationsInput.value.trim();
+            const allergiesConditions = allergiesConditionsInput.value.trim();
+            const expectedResults = expectedResultsInput.value.trim();
+            const clinicalComments = clinicalCommentsInput.value.trim();
+            
+            // Obtener texto de los campos "Otros"
+            const otherMentalSymptomsText = otherMentalSymptomsTextInput.value.trim();
+            const otherGeneralPhysicalSymptomsText = otherGeneralPhysicalSymptomsTextInput.value.trim();
+            const otherParticularPhysicalSymptomsText = otherParticularPhysicalSymptomsTextInput.value.trim();
+            const otherModalitiesEtiologyText = otherModalitiesEtiologyTextInput.value.trim();
+
+            // 2. Validaciones Básicas
+            if (!therapistName) {
+                showErrorMessage("Por favor, ingrese el Nombre del Terapeuta.");
+                return;
+            }
+            if (!patientName || !patientAge) {
+                showErrorMessage("Por favor, complete el Nombre y la Edad del paciente.");
+                return;
+            }
+
+            const selectedRubricElements = Array.from(document.querySelectorAll(
+                '#mental-symptoms-container input[type="checkbox"]:checked, ' +
+                '#general-physical-symptoms-container input[type="checkbox"]:checked, ' +
+                '#particular-physical-symptoms-container input[type="checkbox"]:checked, ' +
+                '#modalities-etiology-container input[type="checkbox"]:checked'
+            ));
+
+            const selectedRubricKeys = selectedRubricElements.map(el => el.value);
+            const selectedRubricLabels = selectedRubricElements.map(el => el.dataset.label);
+
+            // Comprobar si al menos un checkbox está seleccionado o si se ha escrito en algún "Otro"
+            const hasOtherSymptoms = otherMentalSymptomsText || otherGeneralPhysicalSymptomsText || otherParticularPhysicalSymptomsText || otherModalitiesEtiologyText;
+
+            if (selectedRubricKeys.length === 0 && !hasOtherSymptoms) {
+                showErrorMessage("Por favor, seleccione al menos un síntoma clave o describa otros síntomas en las secciones correspondientes.");
+                return;
+            }
+            
+            if (selectedRubricKeys.length < 3 && !hasOtherSymptoms) {
+                showErrorMessage("Para una sugerencia más precisa, intente seleccionar al menos 3 síntomas clave o utilice las cajas de texto para síntomas peculiares.");
+                // No hace return, solo es una advertencia
+            }
+
+
+            // 3. El "Motor Homeopático" (Repertorización Simple)
+            const matchedRemedies = [];
+
+            homeopathicMateriaMedica.forEach(remedy => {
+                let score = 0;
+                const matchedSymptomsForRemedy = []; 
+                const matchedModalitiesForRemedy = []; 
+
+                remedy.keyRubrics.forEach(remedyKey => {
+                    if (selectedRubricKeys.includes(remedyKey)) {
+                        let rubricType;
+                        for (const category in homeopathicRubrics) {
+                            if (homeopathicRubrics[category].some(r => r.key === remedyKey)) {
+                                rubricType = category;
+                                break;
+                            }
+                        }
+
+                        // Puntuación mejorada: priorizar mentales y modalidades
+                        switch (rubricType) {
+                            case 'mentalEmotional':
+                                score += 3; // Peso alto para mentales
+                                break;
+                            case 'modalitiesEtiology':
+                                score += 2.5; // Peso medio-alto para modalidades
+                                break;
+                            case 'generalPhysical':
+                                score += 2; // Peso medio para físicos generales
+                                break;
+                            case 'particularPhysical':
+                                score += 1; // Peso estándar para físicos particulares
+                                break;
+                        }
+
+                        const originalRubric = Object.values(homeopathicRubrics).flat().find(r => r.key === remedyKey);
+                        if (originalRubric) {
+                            if (rubricType === 'modalitiesEtiology') {
+                                matchedModalitiesForRemedy.push(originalRubric.label);
+                            } else {
+                                matchedSymptomsForRemedy.push(originalRubric.label);
+                            }
+                        }
+                    }
+                });
+
+                const MIN_SCORE = 3; // Mantener un mínimo para que no salgan remedios sin relación
+
+                if (score >= MIN_SCORE) {
+                    matchedRemedies.push({
+                        remedy: remedy,
+                        score: score,
+                        matchedSymptoms: matchedSymptomsForRemedy,
+                        matchedModalities: matchedModalitiesForRemedy
+                    });
+                }
+            });
+
+            matchedRemedies.sort((a, b) => b.score - a.score);
+
+            const topRemedies = matchedRemedies.slice(0, 3); // Seguir mostrando los 3 mejores
+
+            // --- Rellenar la Sección de Resultados ---
+
+            // Datos del Terapeuta en el Reporte
+            document.getElementById('summary-therapist-name').textContent = therapistName;
+            document.getElementById('summary-current-date-time').textContent = currentDateTime;
+            document.getElementById('therapist-name-report').textContent = therapistName; // Para el pie de página
+            document.getElementById('protocol-date').textContent = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }); // Para el pie de página
+
+            // Datos del Paciente en el Reporte
+            document.getElementById('summary-name').textContent = patientName;
+            document.getElementById('summary-age').textContent = patientAge;
+            document.getElementById('summary-gender').textContent = patientGender;
+            // Verificar si symptomStartDateInput existe antes de intentar acceder a su valor
+            // document.getElementById('summary-symptom-start-date').textContent = (symptomStartDateInput ? symptomStartDateInput.value : '') || 'No especificado';
+            document.getElementById('summary-current-medications').textContent = currentMedications || 'No especificado';
+            document.getElementById('summary-allergies-conditions').textContent = allergiesConditions || 'No especificado';
+            document.getElementById('summary-expected-results').textContent = expectedResults || 'No especificado';
+
+            // Lista de Síntomas Reportados
+            const summarySymptomsList = document.getElementById('summary-symptoms');
+            summarySymptomsList.innerHTML = '';
+            if (selectedRubricLabels.length > 0) {
+                selectedRubricLabels.forEach(label => {
+                    const li = document.createElement('li');
+                    li.textContent = label;
+                    summarySymptomsList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.textContent = 'No se seleccionaron síntomas específicos.';
+                summarySymptomsList.appendChild(li);
+            }
+            document.getElementById('summary-other-mental-symptoms-text').textContent = otherMentalSymptomsText || 'No se describieron.';
+            document.getElementById('summary-other-general-physical-symptoms-text').textContent = otherGeneralPhysicalSymptomsText || 'No se describieron.';
+            document.getElementById('summary-other-particular-physical-symptoms-text').textContent = otherParticularPhysicalSymptomsText || 'No se describieron.';
+            document.getElementById('summary-other-modalities-etiology-text').textContent = otherModalitiesEtiologyText || 'No se describieron.';
+
+            // Tabla de Remedios Homeopáticos Sugeridos
+            const protocolTableBody = document.getElementById('protocol-table-body');
+            protocolTableBody.innerHTML = ''; 
+
+            if (topRemedies.length > 0) {
+                topRemedies.forEach(result => {
+                    const remedy = result.remedy;
+                    const row = protocolTableBody.insertRow();
+                    row.insertCell(0).textContent = remedy.name;
+                    row.insertCell(1).textContent = remedy.potencies.join(', '); 
+                    row.insertCell(2).textContent = remedy.dosisExample;
+                    row.insertCell(3).textContent = result.matchedSymptoms.length > 0 ? result.matchedSymptoms.join(', ') : 'Ninguno coincidente';
+                    row.insertCell(4).textContent = result.matchedModalities.length > 0 ? result.matchedModalities.join(', ') : 'Ninguna coincidente';
+                    row.insertCell(5).textContent = remedy.comments || '';
+                });
+            } else {
+                const row = protocolTableBody.insertRow();
+                const cell = row.insertCell(0);
+                cell.colSpan = 6;
+                cell.textContent = "No se encontraron remedios sugeridos con los síntomas seleccionados. Por favor, revise la selección o consulte a un experto para un análisis más profundo.";
+                cell.classList.add('text-center', 'italic', 'py-4', 'text-slate-600');
+            }
+
+            // Observaciones del Terapeuta
+            document.getElementById('summary-clinical-comments').textContent = clinicalComments || 'No se ingresaron observaciones adicionales.';
+
+            // Mostrar la sección de resultados y ocultar el formulario
+            formContainer.style.display = 'none';
+            resultsSection.style.display = 'block';
+        };
+
+        // --- Función para Reiniciar el Formulario ---
+        const resetForm = () => {
+            document.getElementById('patient-form').reset();
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+            
+            // Ocultar todos los textareas "Otros" y limpiar su contenido
+            document.querySelectorAll('.other-textarea').forEach(textarea => {
+                textarea.classList.add('hidden');
+                textarea.value = '';
+            });
+            errorBox.classList.add('hidden');
+
+            resultsSection.style.display = 'none';
+            formContainer.style.display = 'block';
+            setDateTime(); // Restablecer la fecha y hora al reiniciar
+        };
+
+        // --- Toggle de los textareas "Otros" ---
+        document.querySelectorAll('.other-symptom-button').forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.dataset.target;
+                const targetTextarea = document.getElementById(targetId);
+                if (targetTextarea) {
+                    targetTextarea.classList.toggle('hidden');
+                    if (!targetTextarea.classList.contains('hidden')) {
+                        targetTextarea.focus();
+                    }
+                }
+            });
+        });
+
+        // --- Inicialización y Event Listeners ---
+        populateRubricsCheckboxes();
+
+        generateBtn.addEventListener('click', generateProtocol); // Este es el event listener clave
+        resetBtn.addEventListener('click', resetForm);
+
+        // Funciones de Imagen (el PDF ha sido eliminado)
+        const generateImgBtn = document.getElementById('generate-image-btn');
+
+        // Función para exportación de Imagen (PNG)
+        const exportProtocolImage = async () => {
+            if (resultsSection.style.display === 'none' || resultsSection.innerText.trim() === '') {
+                alert('Primero debes generar un protocolo antes de crear la imagen.');
+                return;
+            }
+
+            // Guardar el estado actual de visibilidad de los contenedores
+            const originalFormDisplay = formContainer.style.display;
+            const originalResultsDisplay = resultsSection.style.display;
+
+            // Asegurar que resultsSection esté visible y formulario oculto
+            formContainer.style.display = 'none';
+            resultsSection.style.display = 'block';
+
+            // Guardar el estado de visibilidad de los textareas "Otros" y ocultarlos temporalmente
+            document.querySelectorAll('.other-textarea').forEach(textarea => {
+                if (!textarea.classList.contains('hidden')) {
+                    textarea.dataset.wasVisible = 'true'; // Marcar que estaba visible
+                    textarea.classList.add('hidden'); // Ocultar para la exportación
+                }
+            });
+
+            // Crear un clon de la sección de resultados para aplicar estilos de exportación
+            const clone = resultsSection.cloneNode(true);
+            clone.querySelectorAll('.no-print').forEach(el => el.remove()); // Eliminar botones de control
+
+            // Aplicar estilos para hacer la captura más compacta y "similar a una página"
+            Object.assign(clone.style, {
+                maxWidth: '8.5in', /* Ancho de una página carta */
+                padding: '0.75in', /* Márgenes de una página carta */
+                backgroundColor: '#ffffff',
+                fontFamily: 'Lora', /* Asegurar la fuente para el clon */
+                color: '#000000',
+                boxShadow: 'none',
+                borderRadius: '0',
+                overflow: 'hidden', /* Ocultar el overflow para que no haya scroll en la imagen */
+                transform: 'scale(1)', /* Asegurar escala normal por defecto */
+                transformOrigin: 'top left',
+                boxSizing: 'border-box'
+            });
+
+            clone.querySelectorAll('*').forEach(el => {
+                el.style.boxShadow = 'none';
+                el.style.borderRadius = '0';
+                if (el.classList.contains('header-bg')) {
+                    el.style.background = 'linear-gradient(to right, #5C0020, #9E2A2B, #C40233)';
+                    el.style.color = 'white';
+                    el.style.padding = '1.5rem'; /* Aumentar padding para que el header se vea bien */
+                } else if (!el.closest('.table-container') && !el.closest('table')) {
+                    el.style.background = 'none';
+                }
+                if (el.matches('h2, h3, p, span, li, th, td')) {
+                    if (el.matches('.header-bg *')) {
+                        el.style.color = 'white';
+                    } else if (el.matches('th')) {
+                        el.style.color = 'white';
+                        el.style.backgroundColor = '#5C0020'; /* Asegurar el fondo de los TH */
+                    } else {
+                        el.style.color = '#000000';
+                    }
+                    el.style.fontSize = '0.85em'; /* Reducir ligeramente la fuente para que quepa más */
+                }
+                if (el.matches('.header-svg')) {
+                    el.style.fill = 'white';
+                }
+                 // Ajustes para la tabla en el clon
+                if (el.matches('table')) {
+                    el.style.minWidth = 'auto'; /* Permitir que se ajuste */
+                    el.style.width = '100%';
+                    el.style.borderCollapse = 'collapse';
+                    el.style.tableLayout = 'fixed'; /* Asegura que se aplique en el clon */
+                }
+                if (el.matches('table, th, td')) {
+                    el.style.borderColor = '#D1D5DB';
+                    el.style.borderWidth = '1px';
+                    el.style.borderStyle = 'solid';
+                    el.style.padding = '0.6rem'; /* Ajustar padding de celdas */
+                    el.style.wordWrap = 'break-word'; /* Asegura que el texto largo se rompa */
+                }
+                if (el.matches('tr:nth-child(even)')) {
+                    el.style.backgroundColor = '#fcf6f5';
+                }
+            });
+
+            // Añadir el clon a un contenedor temporal en el body
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'absolute';
+            tempContainer.style.left = '-9999px'; // Mover fuera de la vista
+            tempContainer.style.top = '-9999px';
+            tempContainer.style.width = '8.5in'; /* Establecer un ancho fijo para el contenedor del clon */
+            tempContainer.style.overflow = 'hidden'; /* Asegurar que no haya scroll dentro del tempContainer */
+            tempContainer.appendChild(clone);
+            document.body.appendChild(tempContainer);
+
+            try {
+                // Esperar un momento para que los estilos se apliquen
+                await new Promise(resolve => setTimeout(resolve, 50)); 
+
+                // Capturar el elemento clonado
+                const canvas = await html2canvas(clone, { // Capturar el clon directamente
+                    scale: 2, // Mayor escala para mejor calidad de imagen
+                    backgroundColor: "#ffffff",
+                    useCORS: true,
+                });
+
+                const link = document.createElement('a');
+                link.download = `Protocolo_Homeopatico_${patientNameInput.value.trim().replace(/\s/g, '_') || 'Paciente'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (error) {
+                console.error(`Error al generar la imagen:`, error);
+                alert(`Hubo un error al generar la imagen. Por favor, intente de nuevo.`);
+            } finally {
+                document.body.removeChild(tempContainer); // Eliminar contenedor temporal
+                // Restaurar visibilidad original del formulario y resultados
+                formContainer.style.display = originalFormDisplay;
+                resultsSection.style.display = originalResultsDisplay;
+                // Restaurar visibilidad de los textareas "Otros"
+                document.querySelectorAll('.other-textarea').forEach(textarea => {
+                    if (textarea.dataset.wasVisible === 'true') {
+                        textarea.classList.remove('hidden');
+                    }
+                    delete textarea.dataset.wasVisible; // Limpiar el atributo temporal
+                });
+            }
+        };
+
+        generateImgBtn.addEventListener('click', exportProtocolImage);
+    });
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const pesoInput = document.getElementById('patient-weight');
+    const alturaInput = document.getElementById('patient-height');
+    const imcInput = document.getElementById('patient-bmi');
+
+    function calcularIMC() {
+        const peso = parseFloat(pesoInput.value);
+        const estatura = parseFloat(alturaInput.value) / 100;
+        if (peso > 0 && estatura > 0) {
+            const imc = peso / (estatura * estatura);
+            imcInput.value = imc.toFixed(2);
+        } else {
+            imcInput.value = '';
+        }
+    }
+
+    pesoInput.addEventListener('input', calcularIMC);
+    alturaInput.addEventListener('input', calcularIMC);
+});
+</script>
+</body>
+</html>
